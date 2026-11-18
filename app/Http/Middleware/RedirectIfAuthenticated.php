@@ -21,6 +21,10 @@ class RedirectIfAuthenticated
 
         foreach ($guards as $guard) {
             if (Auth::guard($guard)->check()) {
+                // ログインユーザーの admin_status を判定
+                if ($request->user()?->admin_status) {
+                    return redirect()->route('admin.index');
+                }
                 return redirect(RouteServiceProvider::HOME);
             }
         }
