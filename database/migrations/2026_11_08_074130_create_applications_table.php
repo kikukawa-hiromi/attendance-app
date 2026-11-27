@@ -14,11 +14,11 @@ return new class extends Migration
         Schema::create('applications', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('attendance_id')->constrained()->cascadeOnDelete();
-            $table->timestamp('clock_in');
-            $table->timestamp('clock_out');
-            $table->string('comment',255);
-            $table->string('approval_status',20);
+            $table->date('date');
+            $table->time('clock_in')->nullable();
+            $table->time('clock_out')->nullable();
+            $table->string('comment',255)->nullable();
+            $table->string('approval_status',20)->nullable();
             $table->timestamps();
         });
     }

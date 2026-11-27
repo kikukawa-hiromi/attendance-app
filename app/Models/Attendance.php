@@ -4,8 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Carbon\Carbon;
 
 class Attendance extends Model
 {
@@ -26,6 +28,14 @@ class Attendance extends Model
     ];
 
     /**
+      * 計算列を登録
+     */
+    protected $appends = [
+        'total_break_time',
+        'total_time',
+    ];
+
+    /**
      * この勤怠情報を所有するユーザーを取得
      */
     public function user(): BelongsTo
@@ -36,8 +46,69 @@ class Attendance extends Model
     /**
      * この勤怠情報に属する休憩情報を取得
      */
-    public function attendance_breaks(): HasMany
+    public function breaks(): HasMany
     {
         return $this->hasMany(AttendanceBreak::class);
+    }
+
+    /**
+     * 計算列：合計休憩時間（total_break_time）
+     */
+    protected function totalBreakTime(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                // 紐づく休憩レコードから合計分数を算出
+                $totalMinutes = $this->breaks->sum(function ($break) {
+                    if ($break->break_in && $break->break_out) {
+                        return Carbon::parse($break->break_in)->diffInMinutes(Carbon::parse($break->break_out));
+                    }
+                    return 0;
+                });
+
+                if ($totalMinutes === 0) {
+                    return null;
+                }
+
+                // 「HH:MM」フォーマットに変換
+                $hours = floor($totalMinutes / 60);
+                $minutes = $totalMinutes % 60;
+                return sprintf('%02d:%02d', $hours, $minutes);
+            }
+        );
+    }
+
+    /**
+     * 計算列：実労働時間（total_time = 拘束時間 - 休憩時間）
+     */
+    protected function totalTime(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                // 出勤または退勤が未入力の場合は null
+                if (!$this->clock_in || !$this->clock_out) {
+                    return null;
+                }
+
+                // 拘束時間（出勤〜退勤の合計分数）
+                $workMinutes = Carbon::parse($this->clock_in)->diffInMinutes(Carbon::parse($this->clock_out));
+
+                // 休憩時間の合計分数
+                $breakMinutes = $this->breaks->sum(function ($break) {
+                    if ($break->break_in && $break->break_out) {
+                        return Carbon::parse($break->break_in)->diffInMinutes(Carbon::parse($break->break_out));
+                    }
+                    return 0;
+                });
+
+                // 実労働分数（マイナスにならないよう max() を使用）
+                $actualMinutes = max(0, $workMinutes - $breakMinutes);
+
+                // 「HH:MM」フォーマットに変換
+                $hours = floor($actualMinutes / 60);
+                $minutes = $actualMinutes % 60;
+                return sprintf('%02d:%02d', $hours, $minutes);
+            }
+        );
     }
 }

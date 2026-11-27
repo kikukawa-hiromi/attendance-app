@@ -57,9 +57,9 @@ class ModelsAttendanceTest extends TestCase
         AttendanceBreak::factory()->create();
 
         // 検証
-        $this->assertInstanceOf(Collection::class, $attendance->attendance_breaks);
-        $this->assertCount(3, $attendance->attendance_breaks);
-        $this->assertTrue($attendance->attendance_breaks->contains($breaks->first()));
+        $this->assertInstanceOf(Collection::class, $attendance->breaks);
+        $this->assertCount(3, $attendance->breaks);
+        $this->assertTrue($attendance->breaks->contains($breaks->first()));
     }
 
     /**
@@ -89,8 +89,72 @@ class ModelsAttendanceTest extends TestCase
         AttendanceBreak::factory()->create();
 
         // 検証
-        $this->assertInstanceOf(Collection::class, $attendance->attendance_breaks);
-        $this->assertCount(3, $attendance->attendance_breaks);
-        $this->assertTrue($attendance->attendance_breaks->contains($breaks->first()));
+        $this->assertInstanceOf(Collection::class, $attendance->breaks);
+        $this->assertCount(3, $attendance->breaks);
+        $this->assertTrue($attendance->breaks->contains($breaks->first()));
+    }
+
+    /**
+     * 休憩データがない場合は total_break_timeがnullになるか
+     */
+    public function test_total_break_time_returns_null_when_no_breaks(): void
+    {
+        $attendance = Attendance::factory()->create();
+
+        // 休憩レコードが存在しない場合
+        $this->assertNull($attendance->total_break_time);
+
+        // 休憩入りのみの場合
+        $attendance->breaks()->create([
+            'break_in'  => '12:00:00',
+            'break_out' => null,
+        ]);
+
+        // リレーションを再読み込みして検証
+        $this->assertNull($attendance->fresh()->total_break_time);
+    }
+
+    /**
+     * 複数回ある休憩時間の合計が正確に計算されること
+     */
+    public function test_total_break_time_calculates_correctly_with_multiple_breaks(): void
+    {
+        $attendance = Attendance::factory()->create();
+
+        // 1回目：30分休憩（12:00 〜 12:30）
+        $attendance->breaks()->create([
+            'break_in'  => '12:00:00',
+            'break_out' => '12:30:00',
+        ]);
+
+        // 2回目：45分休憩（15:00 〜 15:45）
+        $attendance->breaks()->create([
+            'break_in'  => '15:00:00',
+            'break_out' => '15:45:00',
+        ]);
+
+        // 合計 75分 ⇒ "01:15"
+        $this->assertEquals('01:15', $attendance->fresh()->total_break_time);
+    }
+
+    /**
+     * 拘束時間から合計休憩時間を差し引いた実労働時間が正確に計算されること
+     */
+    public function test_total_time_calculates(): void
+    {
+        // 9:00 〜 18:00（拘束 9時間 = 540分）
+        $attendance = Attendance::factory()->create([
+            'clock_in'  => '09:00:00',
+            'clock_out' => '18:00:00',
+        ]);
+
+        // 1時間の休憩（12:00 〜 13:00 = 60分）
+        $attendance->breaks()->create([
+            'break_in'  => '12:00:00',
+            'break_out' => '13:00:00',
+        ]);
+
+        // 実労働時間: 9時間 - 1時間 = 8時間 ➔ "08:00"
+        $this->assertEquals('08:00', $attendance->fresh()->total_time);
     }
 }

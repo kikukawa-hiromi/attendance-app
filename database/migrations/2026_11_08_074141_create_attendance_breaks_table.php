@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('attendance_breaks', function (Blueprint $table) {
             $table->id();
             $table->foreignId('attendance_id')->constrained()->cascadeOnDelete();
-            $table->timestamp('break_in');
-            $table->timestamp('break_out')->nullable();
+            $table->time('break_in');
+            $table->time('break_out')->nullable();
             $table->timestamps();
         });
     }

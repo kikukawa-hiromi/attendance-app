@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('application_breaks', function (Blueprint $table) {
             $table->id();
             $table->foreignId('application_id')->constrained()->cascadeOnDelete();
-            $table->timestamp('break_in');
-            $table->timestamp('break_out');
+            $table->time('break_in');
+            $table->time('break_out');
             $table->timestamps();
         });
     }

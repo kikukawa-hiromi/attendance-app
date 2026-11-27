@@ -84,14 +84,7 @@ class FortifyServiceProvider extends ServiceProvider
 
             // ログイン画面とユーザー権限の整合性を確認
             if ($isAdminLogin !== (bool) $user->admin_status) {
-
-                throw ValidationException::withMessages([
-                    Fortify::username() => [
-                        $isAdminLogin
-                            ? '一般用アカウントは管理者用ログイン画面からログインできません。'
-                            : '管理者アカウントは一般用ログイン画面からログインできません。',
-                    ],
-                ]);
+                return null;
             }
 
             return $user;

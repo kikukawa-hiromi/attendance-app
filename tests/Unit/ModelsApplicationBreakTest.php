@@ -21,8 +21,8 @@ class ModelsApplicationBreakTest extends TestCase
 
         $data = [
             'application_id' => $application->id,
-            'break_in' => \Illuminate\Support\Carbon::parse('2026-11-01 12:30:00'),
-            'break_out' => \Illuminate\Support\Carbon::parse('2026-11-01 13:30:00'),
+            'break_in' => \Illuminate\Support\Carbon::parse('12:30'),
+            'break_out' => \Illuminate\Support\Carbon::parse('13:30'),
         ];
 
         $break = ApplicationBreak::create($data);
@@ -31,8 +31,8 @@ class ModelsApplicationBreakTest extends TestCase
         $this->assertDatabaseHas('application_breaks', [
             'id' => $break->id,
             'application_id' => $application->id,
-            'break_in' => \Illuminate\Support\Carbon::parse('2026-11-01 12:30:00'),
-            'break_out' => \Illuminate\Support\Carbon::parse('2026-11-01 13:30:00'),
+            'break_in' => \Illuminate\Support\Carbon::parse('12:30'),
+            'break_out' => \Illuminate\Support\Carbon::parse('13:30'),
         ]);
     }
 

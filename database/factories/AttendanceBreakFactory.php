@@ -19,8 +19,8 @@ class AttendanceBreakFactory extends Factory
     {
         return [
             'attendance_id' => Attendance::factory(),
-            'break_in' => \Illuminate\Support\Carbon::parse('2026-11-01 12:00:00'),
-            'break_out' => \Illuminate\Support\Carbon::parse('2026-11-01 13:00:00'),
+            'break_in' => '09:00:00',
+            'break_out' => '18:00:00',
         ];
     }
 }

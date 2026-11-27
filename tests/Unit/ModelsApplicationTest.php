@@ -4,7 +4,6 @@ namespace Tests\Unit;
 
 use App\Models\Application;
 use App\Models\ApplicationBreak;
-use App\Models\Attendance;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -21,15 +20,12 @@ class ModelsApplicationTest extends TestCase
     public function test_application_can_be_created(): void
     {
         $user = User::factory()->create();
-        $attendance = Attendance::factory()->create([
-            'user_id' => $user->id,
-        ]);
 
         $data = [
             'user_id' => $user->id,
-            'attendance_id' => $attendance->id,
-            'clock_in' => \Illuminate\Support\Carbon::parse('2026-11-01 10:00:00'),
-            'clock_out' => \Illuminate\Support\Carbon::parse('2026-11-01 18:00:00'),
+            'date' => \Illuminate\Support\Carbon::parse('2026-11-01')->format('Y-m-d'),
+            'clock_in' => \Illuminate\Support\Carbon::parse('10:00'),
+            'clock_out' => \Illuminate\Support\Carbon::parse('18:00'),
             'approval_status' => 'pending',
             'comment' => '遅延のため',
         ];
@@ -40,8 +36,8 @@ class ModelsApplicationTest extends TestCase
         $this->assertDatabaseHas('applications', [
             'id' => $application->id,
             'user_id' => $user->id,
-            'attendance_id' => $attendance->id,
-            'clock_in' => \Illuminate\Support\Carbon::parse('2026-11-01 10:00:00'),
+            'date' => \Illuminate\Support\Carbon::parse('2026-11-01')->format('Y-m-d'),
+            'clock_in' => \Illuminate\Support\Carbon::parse('10:00'),
         ]);
     }
 
@@ -59,23 +55,6 @@ class ModelsApplicationTest extends TestCase
     }
 
     /**
-     * Attendanceモデルとのリレーションが正しく機能するか
-     */
-    public function test_application_belongs_to_attendance(): void
-    {
-        $user = User::factory()->create();
-        $attendance = Attendance::factory()->create(['user_id' => $user->id]);
-        $application = Application::factory()->create([
-            'user_id' => $user->id,
-            'attendance_id' => $attendance->id,
-        ]);
-
-        // リレーション経由で取得したAttendanceインスタンスを検証
-        $this->assertInstanceOf(Attendance::class, $application->attendance);
-        $this->assertEquals($attendance->id, $application->attendance->id);
-    }
-
-    /**
      * Applicationモデルが複数のApplicationBreaksを所有しているか (hasManyのテスト)
      */
     public function test_application_has_many_application_breaks(): void
@@ -89,8 +68,8 @@ class ModelsApplicationTest extends TestCase
         ApplicationBreak::factory()->create();
 
         // 検証
-        $this->assertInstanceOf(Collection::class, $application->application_breaks);
-        $this->assertCount(3, $application->application_breaks);
-        $this->assertTrue($application->application_breaks->contains($breaks->first()));
+        $this->assertInstanceOf(Collection::class, $application->breaks);
+        $this->assertCount(3, $application->breaks);
+        $this->assertTrue($application->breaks->contains($breaks->first()));
     }
 }

@@ -26,7 +26,7 @@ class RoleMiddleware
         // 権限の判定
         $isAdmin = ($role === 'admin');
 
-        if ($user->admin_status !== $isAdmin) {
+        if ((bool) $user->admin_status !== $isAdmin) {
             abort(403);
         }
 
