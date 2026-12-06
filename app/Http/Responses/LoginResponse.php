@@ -12,7 +12,7 @@ class LoginResponse implements LoginResponseContract
 
         // 管理者の場合
         if ($user->admin_status) {
-            return redirect()->route('admin.index');
+            return redirect()->route('admin.list');
         }
 
         // 一般ユーザーの場合

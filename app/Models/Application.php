@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -19,7 +20,7 @@ class Application extends Model
      */
     protected $fillable = [
         'user_id',
-        'date',
+        'attendance_id',
         'clock_in',
         'clock_out',
         'approval_status',
@@ -31,7 +32,7 @@ class Application extends Model
      */
     public function getClockInAttribute($value): string
     {
-        return Carbon::parse($value)->format('H:i');
+        return $value ? Carbon::parse($value)->format('H:i') : '';
     }
 
     /**
@@ -39,36 +40,24 @@ class Application extends Model
      */
     public function getClockOutAttribute($value): string
     {
-        return Carbon::parse($value)->format('H:i');
-    }
-
-    /**
-     * 指定したフォーマットで date を取得するヘルパーメソッド
-     */
-    public function formatDate(string $format = 'Y/m/d'): string
-    {
-        return $this->date ? Carbon::parse($this->date)->format($format) : '';
+        return $value ? Carbon::parse($value)->format('H:i') : '';
     }
 
     /**
      * approval_status のアクセサ定義
      */
-    public function getApprovalStatusAttribute($value): string
+    protected function approvalStatusLabel(): Attribute
     {
-        $statusMap = [
-            'pending'  => '承認待ち',
-            'approved' => '承認済み',
-        ];
+        return Attribute::make(
+            get: function () {
+                $statusMap = [
+                    'pending'  => '承認待ち',
+                    'approved' => '承認済み',
+                ];
 
-        return $statusMap[$value] ?? $value ?? '';
-    }
-
-    /**
-     * application_date という別名アクセサ
-     */
-    public function getApplicationDateAttribute($value): string
-    {
-        return Carbon::parse($value)->format('Y/m/d');
+                return $statusMap[$this->approval_status] ?? '';
+            }
+        );
     }
 
     /**
@@ -77,6 +66,23 @@ class Application extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * この申請情報を所有する勤怠情報を取得
+     */
+    public function attendance(): BelongsTo
+    {
+        return $this->belongsTo(Attendance::class);
+    }
+
+    /**
+     * この申請情報を所有する勤怠情報を取得
+     * 別名用リレーション
+     */
+    public function attendanceRecord(): BelongsTo
+    {
+        return $this->attendance(); // 既存の定義をそのまま返す
     }
 
     /**

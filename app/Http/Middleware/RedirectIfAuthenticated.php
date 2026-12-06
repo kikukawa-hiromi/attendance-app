@@ -23,7 +23,7 @@ class RedirectIfAuthenticated
             if (Auth::guard($guard)->check()) {
                 // ログインユーザーの admin_status を判定
                 if ($request->user()?->admin_status) {
-                    return redirect()->route('admin.index');
+                    return redirect()->route('admin.list');
                 }
                 return redirect(RouteServiceProvider::HOME);
             }

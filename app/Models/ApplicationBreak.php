@@ -27,7 +27,7 @@ class ApplicationBreak extends Model
      */
     public function getBreakInAttribute($value): string
     {
-        return Carbon::parse($value)->format('H:i');
+        return $value ? Carbon::parse($value)->format('H:i') : '';
     }
 
     /**
@@ -35,7 +35,7 @@ class ApplicationBreak extends Model
      */
     public function getBreakOutAttribute($value): string
     {
-        return Carbon::parse($value)->format('H:i');
+        return $value ? Carbon::parse($value)->format('H:i') : '';
     }
 
     /**

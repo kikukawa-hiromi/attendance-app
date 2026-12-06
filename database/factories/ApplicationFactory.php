@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Attendance;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -19,7 +20,7 @@ class ApplicationFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'date' => fake()->unique()->dateTimeBetween('2026-11-01', '2026-11-30')->format('Y-m-d'),
+            'attendance_id' => Attendance::factory(),
             'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
             'comment' => fake()->text(255),

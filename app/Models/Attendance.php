@@ -36,6 +36,22 @@ class Attendance extends Model
     ];
 
     /**
+     * clock_in という別名アクセサ
+     */
+    public function getClockInAttribute($value): string
+    {
+        return $value ? Carbon::parse($value)->format('H:i') : '';
+    }
+
+    /**
+     * clock_out という別名アクセサ
+     */
+    public function getClockOutAttribute($value): string
+    {
+        return $value ? Carbon::parse($value)->format('H:i') : '';
+    }
+
+    /**
      * この勤怠情報を所有するユーザーを取得
      */
     public function user(): BelongsTo
@@ -49,6 +65,14 @@ class Attendance extends Model
     public function breaks(): HasMany
     {
         return $this->hasMany(AttendanceBreak::class);
+    }
+
+    /**
+     * この勤怠情報に属する申請情報を取得
+     */
+    public function applications(): HasMany
+    {
+        return $this->hasMany(Application::class);
     }
 
     /**
