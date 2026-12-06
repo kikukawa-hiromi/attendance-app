@@ -70,6 +70,10 @@ class FortifyServiceProvider extends ServiceProvider
             return view('user.register');
         });
 
+        Fortify::verifyEmailView(function () {
+            return view('auth.verify-email');
+        });
+
         // ログイン処理のカスタムクロージャを登録
         Fortify::authenticateUsing(function (Request $request) {
             $user = User::where('email', $request->email)->first();

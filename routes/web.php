@@ -35,7 +35,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/admin/logout', [AuthenticatedSessionController::class, 'destroy'])->name('admin.logout');
 
 // 一般ユーザー
-Route::middleware(['auth', 'role:user'])->group(function () {
+Route::middleware(['auth', 'verified', 'role:user'])->group(function () {
     // 出勤登録画面を表示
     Route::get('/attendance', [UserAttendanceController::class, 'index'])->name('attendance.index');
     // 出勤登録、退勤更新、休憩登録・更新
@@ -47,7 +47,7 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 });
 
 // 管理者
-Route::middleware(['auth', 'role:admin'])->group(function () {
+Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
     // 勤怠一覧画面を表示
     Route::get('/admin/attendance/list', [AdminAttendanceController::class, 'list'])->name('admin.list');
     // 申請詳細画面を表示
@@ -60,7 +60,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/attendance/staff/{id}', [AdminStaffController::class, 'list'])->name('staff.list');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     // 勤怠詳細画面を表示
     Route::get('/attendance/{id}', [AttendanceController::class, 'show'])->name('attendance.show');
     // 勤怠修正申請
