@@ -78,4 +78,82 @@ class AdminStaffController extends Controller
         return view('admin.staff-attendance-list', 
             compact('user', 'date', 'previousMonth', 'nextMonth', 'formattedAttendanceRecords'));
     }
+
+    public function export(Request $request)
+    {
+        $userId = $request->input('user_id', null);
+        $yearMonth = $request->input('year_month', null);
+        [$year, $month] = explode('-', $yearMonth);
+
+        // ユーザー情報を取得
+        $user = User::find($userId);
+
+        // 勤怠情報を取得
+        $attendances = Attendance::with(['user', 'breaks'])
+            ->where('user_id', $user->id)
+            ->whereYear('date', $year)
+            ->whereMonth('date', $month)
+            ->get()
+            ->keyBy(function ($item) {
+                return Carbon::parse($item->date)->format('Y-m-d');
+            });
+
+        $startDate = Carbon::createFromDate($year, $month, 1)
+            ->startOfMonth()
+            ->format('Y-m-d');
+        $endDate = Carbon::createFromDate($year, $month, 1)
+            ->endOfMonth()
+            ->format('Y-m-d');
+
+        // 指定月の全日付（1日〜末日）の期間オブジェクトを作成
+        $period = CarbonPeriod::create($startDate, $endDate);
+
+        $fileName = "attendance_{$user->name}_{$year}{$month}.csv";
+
+        return response()->streamDownload(function () use ($attendances, $period) {
+
+            $stream = fopen('php://output', 'w');
+
+            // BOM（Excelでの文字化け対策）
+            fwrite($stream, "\xEF\xBB\xBF");
+
+            // ヘッダー
+            fputcsv($stream, [
+                '日付',
+                '出勤時刻',
+                '退勤時刻',
+                '休憩時間',
+                '合計時間'
+            ]);
+
+            // 日付コレクションに対して map 処理
+            $attendanceRecords = collect($period)->map(function ($date) use ($attendances, $stream) {
+                $dateString = $date->format('Y-m-d');
+
+                if ($attendance = $attendances->get($dateString)) {
+                    fputcsv($stream, [
+                        $attendance->date,
+                        $attendance->clock_in,
+                        $attendance->clock_out,
+                        $attendance->total_break_time,
+                        $attendance->total_time,
+                    ]);
+                } else {
+                    // 該当日のデータが無ければ空配列を返す
+                    fputcsv($stream, [
+                        $dateString,
+                        null,
+                        null,
+                        null,
+                        null,
+                    ]);
+                }
+            });
+
+            fclose($stream);
+
+        }, $fileName, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
 }

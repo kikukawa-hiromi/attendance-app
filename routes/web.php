@@ -58,6 +58,8 @@ Route::middleware(['auth', 'verified', 'role:admin'])->group(function () {
     Route::get('/admin/staff/list', [AdminStaffController::class, 'index'])->name('staff.index');
     // スタッフ別勤怠一覧画面を表示
     Route::get('/admin/attendance/staff/{id}', [AdminStaffController::class, 'list'])->name('staff.list');
+    // スタッフ別勤怠一覧CSV出力を
+    Route::post('/export', [AdminStaffController::class, 'export'])->name('staff.export');
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
