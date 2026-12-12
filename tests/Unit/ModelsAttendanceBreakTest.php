@@ -21,8 +21,8 @@ class ModelsAttendanceBreakTest extends TestCase
 
         $data = [
             'attendance_id' => $attendance->id,
-            'break_in' => \Illuminate\Support\Carbon::parse('12:00'),
-            'break_out' => \Illuminate\Support\Carbon::parse('13:00'),
+            'break_in' => '12:00',
+            'break_out' => '13:00',
         ];
 
         $break = AttendanceBreak::create($data);
@@ -31,7 +31,7 @@ class ModelsAttendanceBreakTest extends TestCase
         $this->assertDatabaseHas('attendance_breaks', [
             'id' => $break->id,
             'attendance_id' => $attendance->id,
-            'break_in' => \Illuminate\Support\Carbon::parse('12:00'),
+            'break_in' => '12:00:00',
         ]);
     }
 

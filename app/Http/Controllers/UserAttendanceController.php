@@ -8,15 +8,19 @@ use App\Models\Attendance;
 use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class UserAttendanceController extends Controller
 {
     /**
      * 勤怠登録を表示
+     * @param Request $request HTTPリクエスト
+     * @return View 勤怠登録画面
      */
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         // ログインユーザーを取得
         $user = $request->user();
@@ -43,8 +47,10 @@ class UserAttendanceController extends Controller
 
     /**
      * 出勤、休憩、退勤　登録
+     * @param Request $request HTTPリクエスト
+     * @return RedirectResponse リダイレクトレスポンス
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         // ログインユーザーを取得
         $user = $request->user();
@@ -97,8 +103,10 @@ class UserAttendanceController extends Controller
 
     /**
      * 勤怠一覧を表示
+     * @param Request $request HTTPリクエスト
+     * @return View 勤怠一覧画面
      */
-    public function list(Request $request)
+    public function list(Request $request): View
     {
         // ログインユーザーを取得
         $user = $request->user();
@@ -153,8 +161,11 @@ class UserAttendanceController extends Controller
 
     /**
      * 勤怠詳細画面を表示
+     * @param User $user ログインユーザー
+     * @param string $id 勤怠ID or 日付（未登録時）
+     * @return View 勤怠詳細画面
      */
-    public function show(User $user, string $id)
+    public function show(User $user, string $id): View
     {
         // 勤怠情報を取得
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $id)) {
@@ -206,8 +217,11 @@ class UserAttendanceController extends Controller
 
     /**
      * 申請修正の登録
+     * @param UpdateAttendanceRequest $request HTTPリクエスト
+     * @param string $id 勤怠ID or 日付（未登録時）
+     * @return RedirectResponse リダイレクトレスポンス
      */
-    public function update(UpdateAttendanceRequest $request, string $id)
+    public function update(UpdateAttendanceRequest $request, string $id): RedirectResponse
     {
         $validated = $request->validated();
      

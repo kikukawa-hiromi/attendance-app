@@ -4,15 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\Application;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class AdminApplicationController extends Controller
 {
     /**
      * 申請一覧画面を表示
+     * @return View 申請一覧画面
      */
-    public function index()
+    public function index(): View
     {
         // 申請情報を取得
         $applications = Application::with('user', 'attendance')
@@ -32,8 +35,11 @@ class AdminApplicationController extends Controller
 
     /**
      * 申請詳細画面を表示
+     * @param Request $request HTTPリクエスト
+     * @param string $id 申請情報ID
+     * @return View 申請詳細画面
      */
-    public function show(Request $request, $id)
+    public function show(Request $request, string $id): View
     {
         // 登録ユーザーを取得
         $application = Application::with(['user', 'breaks'])->findOrFail($id);
@@ -50,8 +56,11 @@ class AdminApplicationController extends Controller
 
     /**
      * 申請承認の登録
+     * @param Request $request HTTPリクエスト
+     * @param string $id 申請情報ID
+     * @return RedirectResponse リダイレクトレスポンス
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, string $id): RedirectResponse
     {
         // 申請情報取得
         $application = Application::with(['user', 'attendance', 'breaks'])->findOrFail($id);

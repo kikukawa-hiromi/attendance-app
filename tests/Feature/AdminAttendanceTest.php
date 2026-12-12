@@ -175,77 +175,6 @@ class AdminAttendanceTest extends TestCase
     }
 
     /**
-     * 承認待ちの申請がある勤怠は取得されない
-     */
-    public function test_承認待ち申請がある勤怠は取得されない(): void
-    {
-        $admin = User::factory()->create([
-            'admin_status' => true,
-        ]);
-
-        $user = User::factory()->create([
-            'admin_status' => false,
-        ]);
-
-        $attendance = Attendance::factory()->create([
-            'user_id' => $user->id,
-            'date' => '2026-11-26',
-            'clock_in' => '09:00',
-        ]);
-
-        Application::factory()->create([
-            'user_id' => $user->id,
-            'attendance_id' => $attendance->id,
-            'approval_status' => 'pending',
-        ]);
-
-        $response = $this->actingAs($admin)
-            ->get(route('admin.list', [
-                'date' => '2026-11-26',
-            ]));
-
-        $response->assertViewHas('attendanceRecords', function ($records) {
-            return $records->isEmpty();
-        });
-    }
-
-    /**
-     * 承認済みの申請がある勤怠は取得される
-     */
-    public function test_承認済み申請がある勤怠は取得される(): void
-    {
-        $admin = User::factory()->create([
-            'admin_status' => true,
-        ]);
-
-        $user = User::factory()->create([
-            'admin_status' => false,
-        ]);
-
-        $attendance = Attendance::factory()->create([
-            'user_id' => $user->id,
-            'date' => '2026-11-26',
-            'clock_in' => '09:00',
-        ]);
-
-        Application::factory()->create([
-            'user_id' => $user->id,
-            'attendance_id' => $attendance->id,
-            'approval_status' => 'approved',
-        ]);
-
-        $response = $this->actingAs($admin)
-            ->get(route('admin.list', [
-                'date' => '2026-11-26',
-            ]));
-
-        $response->assertViewHas('attendanceRecords', function ($records) use ($attendance) {
-            return $records->count() === 1
-                && $records->contains('id', $attendance->id);
-        });
-    }
-
-    /**
      * 休憩情報も取得される
      */
     public function test_勤怠に紐づく休憩情報も取得される(): void
@@ -313,6 +242,40 @@ class AdminAttendanceTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewIs('admin.admin-detail');
+    }
+
+    /**
+     * 承認待ちの申請がある勤怠は、閲覧のみの勤怠詳細画面が表示される
+     */
+    public function test_承認待ちの申請がある勤怠は、閲覧のみの勤怠詳細画面が表示される(): void
+    {
+        $admin = User::factory()->create([
+            'admin_status' => true,
+        ]);
+
+        $user = User::factory()->create([
+            'admin_status' => false,
+        ]);
+
+        $attendance = Attendance::factory()->create([
+            'user_id' => $user->id,
+            'date' => '2026-11-26',
+            'clock_in' => '09:00',
+        ]);
+
+        Application::factory()->create([
+            'user_id' => $user->id,
+            'attendance_id' => $attendance->id,
+            'approval_status' => 'pending',
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('attendance.show', [
+                'id' => $attendance->id,
+            ]));
+
+        $response->assertStatus(200);
+        $response->assertViewIs('user.user-detail');
     }
 
     /**

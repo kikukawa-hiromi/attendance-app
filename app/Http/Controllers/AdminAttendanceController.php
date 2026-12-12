@@ -7,15 +7,19 @@ use App\Models\Attendance;
 use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class AdminAttendanceController extends Controller
 {
     /**
      * 勤怠一覧を表示
+     * @param Request $request HTTPリクエスト
+     * @return View 勤怠一覧画面
      */
-    public function list(Request $request)
+    public function list(Request $request): View
     {
         // 一般ユーザー情報を取得
         $users = User::where('admin_status', false)->get();
@@ -24,13 +28,9 @@ class AdminAttendanceController extends Controller
         $dateInput = $request->query('date');
         $currentDate = $dateInput ? Carbon::parse($dateInput) : now();
 
-        // 勤怠情報を取得（申請情報に承認待ちデータがない勤怠情報）
+        // 勤怠情報を取得
         $attendanceRecords = Attendance::with('breaks')
             ->where('date', $currentDate->toDateString())
-            ->whereNotNull('clock_in')
-            ->whereDoesntHave('applications', function ($query) {
-                $query->where('approval_status', 'pending');
-            })
             ->get();
 
         // 他の変数が変更されないように、独立して前日・翌日を取得
@@ -48,22 +48,31 @@ class AdminAttendanceController extends Controller
 
     /**
      * 勤怠詳細画面を表示
+     * @param string $id 勤怠ID
+     * @return View 勤怠詳細画面
      */
-    public function show(string $id)
+    public function show(string $id): View
     {
         // 勤怠情報を取得
         $data = Attendance::with(['breaks', 'user'])->find($id);
 
-        if ($data) {
+        // 勤怠対象ユーザーを取得
+        $user = $data->user;
 
-            // 勤怠対象ユーザーを取得
-            $user = $data->user;
+        // 勤怠情報が存在する場合、勤怠の日付を取得
+        $targetDate = Carbon::parse($data->date);
+        $data->year = $targetDate->format('Y年');
+        $data->date = $targetDate->format('m月d日');
 
-            // 勤怠情報が存在する場合、勤怠の日付を取得
-            $targetDate = Carbon::parse($data->date);
-            $data->year = $targetDate->format('Y年');
-            $data->date = $targetDate->format('m月d日');
+        // 申請情報を動的にセット
+        $data->application = $data->applications()
+            ->where('approval_status', 'pending')
+            ->first();
 
+        if ($data->application) {
+            // 承認待ちデータがある場合は、編集不可
+            return view('user.user-detail', compact('user','data'));
+        } else {
             // 休憩情報を配列に変換
             $data->breaks = $data->breaks->map(function ($break) {
                 return [
@@ -77,15 +86,16 @@ class AdminAttendanceController extends Controller
                 'user'             => $user,
                 'attendanceRecord' => $data,
             ]);
-         }
-
-        return redirect()->back();
-   }
+        }
+    }
 
     /**
      * 申請修正の登録
+     * @param UpdateAttendanceRequest $request HTTPリクエスト
+     * @param string $id 勤怠ID
+     * @return RedirectResponse リダイレクトレスポンス
      */
-    public function update(UpdateAttendanceRequest $request, string $id)
+    public function update(UpdateAttendanceRequest $request, string $id): RedirectResponse
     {
         $validated = $request->validated();
 

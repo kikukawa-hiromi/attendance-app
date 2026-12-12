@@ -6,13 +6,16 @@ use App\Models\Application;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class UserApplicationController extends Controller
 {
     /**
      * 申請一覧画面を表示
+     * @param User $user ログインユーザー
+     * @return View 申請一覧画面
      */
-    public function index(User $user)
+    public function index(User $user): View
     {
         // 申請情報を取得
         $formattedApplications = Application::where('user_id', $user->id)
@@ -30,8 +33,11 @@ class UserApplicationController extends Controller
 
     /**
      * 申請詳細画面を表示
+     * @param Request $request HTTPリクエスト
+     * @param string $id 申請情報ID
+     * @return View 申請詳細画面
      */
-    public function show(Request $request, $id)
+    public function show(Request $request, string $id): View
     {
         // 登録ユーザーを取得
         $application = Application::with(['user', 'breaks'])->findOrFail($id);

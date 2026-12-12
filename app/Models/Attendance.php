@@ -103,9 +103,29 @@ class Attendance extends Model
     }
 
     /**
-     * 計算列：実労働時間（total_time = 拘束時間 - 休憩時間）
+     * 計算列：実労働時間の「HH:MM」フォーマットに変換
      */
     protected function totalTime(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                $actualMinutes = $this->totalTimeMinutes;
+                if ($actualMinutes == 0) {
+                    return null;
+                }
+
+                // 「HH:MM」フォーマットに変換
+                $hours = floor($actualMinutes / 60);
+                $minutes = $actualMinutes % 60;
+                return sprintf('%02d:%02d', $hours, $minutes);
+            }
+        );
+    }
+
+    /**
+     * 計算列：実労働時間（total_time = 拘束時間 - 休憩時間）
+     */
+    protected function totalTimeMinutes(): Attribute
     {
         return Attribute::make(
             get: function () {
@@ -126,12 +146,7 @@ class Attendance extends Model
                 });
 
                 // 実労働分数（マイナスにならないよう max() を使用）
-                $actualMinutes = max(0, $workMinutes - $breakMinutes);
-
-                // 「HH:MM」フォーマットに変換
-                $hours = floor($actualMinutes / 60);
-                $minutes = $actualMinutes % 60;
-                return sprintf('%02d:%02d', $hours, $minutes);
+                return max(0, $workMinutes - $breakMinutes);
             }
         );
     }

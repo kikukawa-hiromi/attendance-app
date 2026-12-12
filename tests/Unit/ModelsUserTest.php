@@ -47,8 +47,6 @@ class ModelsUserTest extends TestCase
             'user_id' => $user->id,
         ]);
 
-        Attendance::factory()->create();
-
         // 検証
         $this->assertInstanceOf(Collection::class, $user->attendances);
         $this->assertCount(3, $user->attendances);

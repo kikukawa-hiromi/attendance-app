@@ -7,13 +7,16 @@ use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminStaffController extends Controller
 {
     /**
      * スタッフ一覧を表示
+     * @return View スタッフ一覧画面
      */
-    public function index()
+    public function index(): View
     {
         // 一般ユーザー情報を取得
         $users = User::where('admin_status', false)
@@ -25,8 +28,11 @@ class AdminStaffController extends Controller
 
     /**
      * スタッフ別勤怠一覧を表示
+     * @param Request $request HTTPリクエスト
+     * @param string $id ユーザーID
+     * @return View スタッフ一覧画面
      */
-    public function list(Request $request, $id)
+    public function list(Request $request, string $id): View
     {
         // ユーザー情報を取得
         $user = User::find($id);
@@ -65,7 +71,7 @@ class AdminStaffController extends Controller
             }
 
             return [
-                'id'               => $dateString,
+                'id'               => null,
                 'date'             => $dateString,
                 'clock_in'         => null,
                 'clock_out'        => null,
@@ -79,7 +85,12 @@ class AdminStaffController extends Controller
             compact('user', 'date', 'previousMonth', 'nextMonth', 'formattedAttendanceRecords'));
     }
 
-    public function export(Request $request)
+    /**
+     * スタッフ別勤怠一覧のCSV出力
+     * @param Request $request HTTPリクエスト
+     * @return StreamedResponse ストリームレスポンス
+     */
+    public function export(Request $request): StreamedResponse
     {
         $userId = $request->input('user_id', null);
         $yearMonth = $request->input('year_month', null);

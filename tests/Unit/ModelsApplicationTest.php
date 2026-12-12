@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Models\Application;
 use App\Models\ApplicationBreak;
+use App\Models\Attendance;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,12 +21,13 @@ class ModelsApplicationTest extends TestCase
     public function test_application_can_be_created(): void
     {
         $user = User::factory()->create();
+        $attendance = Attendance::factory()->create();
 
         $data = [
             'user_id' => $user->id,
-            'date' => \Illuminate\Support\Carbon::parse('2026-11-01')->format('Y-m-d'),
-            'clock_in' => \Illuminate\Support\Carbon::parse('10:00'),
-            'clock_out' => \Illuminate\Support\Carbon::parse('18:00'),
+            'attendance_id' => $attendance->id,
+            'clock_in' => '10:00',
+            'clock_out' => '18:00',
             'approval_status' => 'pending',
             'comment' => '遅延のため',
         ];
@@ -36,8 +38,8 @@ class ModelsApplicationTest extends TestCase
         $this->assertDatabaseHas('applications', [
             'id' => $application->id,
             'user_id' => $user->id,
-            'date' => \Illuminate\Support\Carbon::parse('2026-11-01')->format('Y-m-d'),
-            'clock_in' => \Illuminate\Support\Carbon::parse('10:00'),
+            'attendance_id' => $attendance->id,
+            'clock_in' => '10:00:00',
         ]);
     }
 

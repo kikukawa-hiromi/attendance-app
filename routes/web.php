@@ -7,6 +7,7 @@ use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\UserApplicationController;
 use App\Http\Controllers\UserAttendanceController;
+use App\Http\Controllers\UserAttendanceReportController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
 
@@ -44,6 +45,8 @@ Route::middleware(['auth', 'verified', 'role:user'])->group(function () {
     Route::get('/attendance/list', [UserAttendanceController::class, 'list'])->name('attendance.list');
     // 申請詳細画面を表示
     Route::get('/application/{id}', [UserApplicationController::class, 'show'])->name('user.application.show');
+    // マイ勤怠レポート画面を表示
+    Route::get('/attendance/report', [UserAttendanceReportController::class, 'index'])->name('report.index');
 });
 
 // 管理者
