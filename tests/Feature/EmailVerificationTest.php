@@ -61,7 +61,7 @@ class EmailVerificationTest extends TestCase
     /**
      * 正しい認証URLにアクセスすると認証が完了すること
      */
-    public function test_正しい認証URLにアクセスすると認証が完了すること(): void
+    public function test_正しい認証_ur_lにアクセスすると認証が完了すること(): void
     {
         $user = User::factory()->unverified()->create();
 
@@ -87,7 +87,7 @@ class EmailVerificationTest extends TestCase
     /**
      * 不正な認証URLでは認証されないこと
      */
-    public function test_不正な認証URLでは認証されないこと(): void
+    public function test_不正な認証_ur_lでは認証されないこと(): void
     {
         $user = User::factory()->unverified()->create();
 
@@ -113,7 +113,7 @@ class EmailVerificationTest extends TestCase
     /**
      * 他のユーザーの認証URLでは認証されないこと
      */
-    public function test_他のユーザーの認証URLでは認証されないこと(): void
+    public function test_他のユーザーの認証_ur_lでは認証されないこと(): void
     {
         $user = User::factory()->unverified()->create();
         $anotherUser = User::factory()->unverified()->create();

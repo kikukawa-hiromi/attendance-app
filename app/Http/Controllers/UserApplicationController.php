@@ -12,7 +12,8 @@ class UserApplicationController extends Controller
 {
     /**
      * 申請一覧画面を表示
-     * @param User $user ログインユーザー
+     *
+     * @param  User  $user  ログインユーザー
      * @return View 申請一覧画面
      */
     public function index(User $user): View
@@ -25,16 +26,18 @@ class UserApplicationController extends Controller
                 $application->application_date = Carbon::parse($application->created_at)->format('Y/m/d');
                 $application->date = Carbon::parse($application->attendance->date)->format('Y/m/d');
                 $application->approval_status = $application->approval_status_label;
+
                 return $application;
             });
 
-        return view('user.user-application-list', compact('user','formattedApplications'));
+        return view('user.user-application-list', compact('user', 'formattedApplications'));
     }
 
     /**
      * 申請詳細画面を表示
-     * @param Request $request HTTPリクエスト
-     * @param string $id 申請情報ID
+     *
+     * @param  Request  $request  HTTPリクエスト
+     * @param  string  $id  申請情報ID
      * @return View 申請詳細画面
      */
     public function show(Request $request, string $id): View

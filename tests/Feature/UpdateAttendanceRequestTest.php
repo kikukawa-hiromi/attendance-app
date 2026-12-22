@@ -19,14 +19,14 @@ class UpdateAttendanceRequestTest extends TestCase
         $user = User::factory()->create();
         $attendance = Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => '2026-11-26',
+            'date' => '2026-11-26',
         ]);
 
         $payload = [
-            'new_clock_in'  => '',
+            'new_clock_in' => '',
             'new_clock_out' => '',
-            'comment'       => '',
-            'new_break_in'  => [],
+            'comment' => '',
+            'new_break_in' => [],
             'new_break_out' => [],
         ];
 
@@ -57,14 +57,14 @@ class UpdateAttendanceRequestTest extends TestCase
         $user = User::factory()->create();
         $attendance = Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => '2026-11-26',
+            'date' => '2026-11-26',
         ]);
 
         $payload = [
-            'new_clock_in'  => '9時',
+            'new_clock_in' => '9時',
             'new_clock_out' => '18時',
-            'comment'       => '備考',
-            'new_break_in'  => ['12時'],
+            'comment' => '備考',
+            'new_break_in' => ['12時'],
             'new_break_out' => ['13時'],
         ];
 
@@ -98,14 +98,14 @@ class UpdateAttendanceRequestTest extends TestCase
         $user = User::factory()->create();
         $attendance = Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => '2026-11-26',
+            'date' => '2026-11-26',
         ]);
 
         $payload = [
-            'new_clock_in'  => '9:00',
+            'new_clock_in' => '9:00',
             'new_clock_out' => '18:00',
-            'comment'       => str_repeat('あ', 256),
-            'new_break_in'  => ['12:00'],
+            'comment' => str_repeat('あ', 256),
+            'new_break_in' => ['12:00'],
             'new_break_out' => ['13:00'],
         ];
 
@@ -121,6 +121,7 @@ class UpdateAttendanceRequestTest extends TestCase
             'comment' => '備考は255文字以内で入力してください',
         ]);
     }
+
     /**
      * 出勤時刻が退勤時刻より後
      */
@@ -129,14 +130,14 @@ class UpdateAttendanceRequestTest extends TestCase
         $user = User::factory()->create();
         $attendance = Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => '2026-11-26',
+            'date' => '2026-11-26',
         ]);
 
         $payload = [
-            'new_clock_in'  => '18:00',
+            'new_clock_in' => '18:00',
             'new_clock_out' => '09:00',
-            'comment'       => 'コメント',
-            'new_break_in'  => ['12:00'],
+            'comment' => 'コメント',
+            'new_break_in' => ['12:00'],
             'new_break_out' => ['13:00'],
         ];
 
@@ -161,14 +162,14 @@ class UpdateAttendanceRequestTest extends TestCase
         $user = User::factory()->create();
         $attendance = Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => '2026-11-26',
+            'date' => '2026-11-26',
         ]);
 
         $payload = [
-            'new_clock_in'  => '18:00',
+            'new_clock_in' => '18:00',
             'new_clock_out' => '09:00',
-            'comment'       => 'コメント',
-            'new_break_in'  => [''],
+            'comment' => 'コメント',
+            'new_break_in' => [''],
             'new_break_out' => ['13:00'],
         ];
 
@@ -193,14 +194,14 @@ class UpdateAttendanceRequestTest extends TestCase
         $user = User::factory()->create();
         $attendance = Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => '2026-11-26',
+            'date' => '2026-11-26',
         ]);
 
         $payload = [
-            'new_clock_in'  => '18:00',
+            'new_clock_in' => '18:00',
             'new_clock_out' => '09:00',
-            'comment'       => 'コメント',
-            'new_break_in'  => ['12:00'],
+            'comment' => 'コメント',
+            'new_break_in' => ['12:00'],
             'new_break_out' => [''],
         ];
 
@@ -225,14 +226,14 @@ class UpdateAttendanceRequestTest extends TestCase
         $user = User::factory()->create();
         $attendance = Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => '2026-11-26',
+            'date' => '2026-11-26',
         ]);
 
         $payload = [
-            'new_clock_in'  => '09:00',
+            'new_clock_in' => '09:00',
             'new_clock_out' => '18:00',
-            'comment'       => 'コメント',
-            'new_break_in'  => ['08:00'],
+            'comment' => 'コメント',
+            'new_break_in' => ['08:00'],
             'new_break_out' => ['13:00'],
         ];
 
@@ -257,14 +258,14 @@ class UpdateAttendanceRequestTest extends TestCase
         $user = User::factory()->create();
         $attendance = Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => '2026-11-26',
+            'date' => '2026-11-26',
         ]);
 
         $payload = [
-            'new_clock_in'  => '09:00',
+            'new_clock_in' => '09:00',
             'new_clock_out' => '18:00',
-            'comment'       => 'コメント',
-            'new_break_in'  => ['19:00'],
+            'comment' => 'コメント',
+            'new_break_in' => ['19:00'],
             'new_break_out' => ['20:00'],
         ];
 
@@ -289,14 +290,14 @@ class UpdateAttendanceRequestTest extends TestCase
         $user = User::factory()->create();
         $attendance = Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => '2026-11-26',
+            'date' => '2026-11-26',
         ]);
 
         $payload = [
-            'new_clock_in'  => '09:00',
+            'new_clock_in' => '09:00',
             'new_clock_out' => '18:00',
-            'comment'       => 'コメント',
-            'new_break_in'  => ['12:00'],
+            'comment' => 'コメント',
+            'new_break_in' => ['12:00'],
             'new_break_out' => ['19:00'],
         ];
 
@@ -321,14 +322,14 @@ class UpdateAttendanceRequestTest extends TestCase
         $user = User::factory()->create();
         $attendance = Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => '2026-11-26',
+            'date' => '2026-11-26',
         ]);
 
         $payload = [
-            'new_clock_in'  => '09:00',
+            'new_clock_in' => '09:00',
             'new_clock_out' => '18:00',
-            'comment'       => 'コメント',
-            'new_break_in'  => [],
+            'comment' => 'コメント',
+            'new_break_in' => [],
             'new_break_out' => [],
         ];
 

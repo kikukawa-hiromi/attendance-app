@@ -17,8 +17,8 @@ return new class extends Migration
             $table->foreignId('attendance_id')->constrained()->cascadeOnDelete();
             $table->time('clock_in')->nullable();
             $table->time('clock_out')->nullable();
-            $table->string('comment',255)->nullable();
-            $table->string('approval_status',20)->nullable();
+            $table->string('comment', 255)->nullable();
+            $table->string('approval_status', 20)->nullable();
             $table->timestamps();
         });
     }

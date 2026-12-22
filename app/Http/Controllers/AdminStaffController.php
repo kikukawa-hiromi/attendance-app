@@ -14,6 +14,7 @@ class AdminStaffController extends Controller
 {
     /**
      * スタッフ一覧を表示
+     *
      * @return View スタッフ一覧画面
      */
     public function index(): View
@@ -28,8 +29,9 @@ class AdminStaffController extends Controller
 
     /**
      * スタッフ別勤怠一覧を表示
-     * @param Request $request HTTPリクエスト
-     * @param string $id ユーザーID
+     *
+     * @param  Request  $request  HTTPリクエスト
+     * @param  string  $id  ユーザーID
      * @return View スタッフ一覧画面
      */
     public function list(Request $request, string $id): View
@@ -71,23 +73,24 @@ class AdminStaffController extends Controller
             }
 
             return [
-                'id'               => null,
-                'date'             => $dateString,
-                'clock_in'         => null,
-                'clock_out'        => null,
+                'id' => null,
+                'date' => $dateString,
+                'clock_in' => null,
+                'clock_out' => null,
                 'total_break_time' => null,
-                'total_time'       => null,
-                'status'           => null,
+                'total_time' => null,
+                'status' => null,
             ];
         });
 
-        return view('admin.staff-attendance-list', 
+        return view('admin.staff-attendance-list',
             compact('user', 'date', 'previousMonth', 'nextMonth', 'formattedAttendanceRecords'));
     }
 
     /**
      * スタッフ別勤怠一覧のCSV出力
-     * @param Request $request HTTPリクエスト
+     *
+     * @param  Request  $request  HTTPリクエスト
      * @return StreamedResponse ストリームレスポンス
      */
     public function export(Request $request): StreamedResponse
@@ -134,7 +137,7 @@ class AdminStaffController extends Controller
                 '出勤時刻',
                 '退勤時刻',
                 '休憩時間',
-                '合計時間'
+                '合計時間',
             ]);
 
             // 日付コレクションに対して map 処理

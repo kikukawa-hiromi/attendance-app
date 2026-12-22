@@ -2,9 +2,9 @@
 
 namespace Tests\Unit;
 
-use App\Models\User;
 use App\Models\Application;
 use App\Models\Attendance;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;

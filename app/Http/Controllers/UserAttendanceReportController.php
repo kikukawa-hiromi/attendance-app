@@ -2,9 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Application;
-use App\Models\Attendance;
-use App\Models\User;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
@@ -14,7 +11,8 @@ class UserAttendanceReportController extends Controller
 {
     /**
      * マイ勤怠レポート画面を表示
-     * @param Request $request HTTPリクエスト
+     *
+     * @param  Request  $request  HTTPリクエスト
      * @return View マイ勤怠レポート画面
      */
     public function index(Request $request): View
@@ -44,7 +42,7 @@ class UserAttendanceReportController extends Controller
         // 過去 6 ヶ月分の月次推移情報の集計を取得
         // 月コレクションに対して map 処理
         $monthlyTrend = collect($period)->map(function ($date) use ($existingAttendances) {
- 
+
             // 該当月の勤怠情報を取得
             $yearMonth = $date->format('Y-m');
             $attendances = $existingAttendances->get($yearMonth, collect());
@@ -100,10 +98,10 @@ class UserAttendanceReportController extends Controller
 
         // 過去 6 ヶ月分の集計を取得
         $summary = [
-                'total_work_minutes' => $sumWorkMinutes,
-                'total_overtime_minutes' => $monthlyTrend->sum('overtime_minutes'),
-                'avg_work_minutes' => $averageWorkMinutes,
-            ];
+            'total_work_minutes' => $sumWorkMinutes,
+            'total_overtime_minutes' => $monthlyTrend->sum('overtime_minutes'),
+            'avg_work_minutes' => $averageWorkMinutes,
+        ];
 
         // 今月の勤怠異常情報を取得
         $anomalies = $monthlyTrend
@@ -111,6 +109,6 @@ class UserAttendanceReportController extends Controller
                 return $attendance['month'] === today()->format('Y-m');
             });
 
-        return view('reports.index', compact('summary','monthlyTrend','anomalies'));
+        return view('reports.index', compact('summary', 'monthlyTrend', 'anomalies'));
     }
 }

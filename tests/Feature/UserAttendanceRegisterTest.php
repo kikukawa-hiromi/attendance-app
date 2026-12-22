@@ -12,7 +12,7 @@ class UserAttendanceRegisterTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_現在の日時情報がUIと同じ形式で出力されている(): void
+    public function test_現在の日時情報が_u_iと同じ形式で出力されている(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-12-01 09:30:00'));
 
@@ -51,8 +51,8 @@ class UserAttendanceRegisterTest extends TestCase
         $user = User::factory()->create();
         Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => today()->toDateString(),
-            'status'  => 'ClockIn',
+            'date' => today()->toDateString(),
+            'status' => 'ClockIn',
         ]);
 
         $response = $this->actingAs($user)->get(route('attendance.index'));
@@ -67,8 +67,8 @@ class UserAttendanceRegisterTest extends TestCase
         $user = User::factory()->create();
         Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => today()->toDateString(),
-            'status'  => 'Break',
+            'date' => today()->toDateString(),
+            'status' => 'Break',
         ]);
 
         $response = $this->actingAs($user)->get(route('attendance.index'));
@@ -83,8 +83,8 @@ class UserAttendanceRegisterTest extends TestCase
         $user = User::factory()->create();
         Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => today()->toDateString(),
-            'status'  => 'ClockOut',
+            'date' => today()->toDateString(),
+            'status' => 'ClockOut',
         ]);
 
         $response = $this->actingAs($user)->get(route('attendance.index'));
@@ -108,8 +108,8 @@ class UserAttendanceRegisterTest extends TestCase
         // データベースに本日の ClockIn データが作成されたか確認
         $this->assertDatabaseHas('attendances', [
             'user_id' => $user->id,
-            'date'    => today()->toDateString(),
-            'status'  => 'ClockIn',
+            'date' => today()->toDateString(),
+            'status' => 'ClockIn',
         ]);
     }
 
@@ -118,8 +118,8 @@ class UserAttendanceRegisterTest extends TestCase
         $user = User::factory()->create();
         $attendance = Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => today()->toDateString(),
-            'status'  => 'ClockIn',
+            'date' => today()->toDateString(),
+            'status' => 'ClockIn',
         ]);
 
         $response = $this->actingAs($user)->post(route('attendance.store'), [
@@ -132,14 +132,14 @@ class UserAttendanceRegisterTest extends TestCase
         // 勤怠情報のステータスが Break に更新されたか確認
         $this->assertDatabaseHas('attendances', [
             'user_id' => $user->id,
-            'date'    => today()->toDateString(),
-            'status'  => 'Break',
+            'date' => today()->toDateString(),
+            'status' => 'Break',
         ]);
 
         // 休憩テーブルに休憩開始レコードが登録されたか
         $this->assertDatabaseHas('attendance_breaks', [
             'attendance_id' => $attendance->id,
-            'break_out'     => null,
+            'break_out' => null,
         ]);
     }
 
@@ -148,8 +148,8 @@ class UserAttendanceRegisterTest extends TestCase
         $user = User::factory()->create();
         $attendance = Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => today()->toDateString(),
-            'status'  => 'Break',
+            'date' => today()->toDateString(),
+            'status' => 'Break',
         ]);
 
         // 休憩レコードを作成
@@ -167,15 +167,15 @@ class UserAttendanceRegisterTest extends TestCase
         // 勤怠情報のステータスが ClockIn に更新されたか確認
         $this->assertDatabaseHas('attendances', [
             'user_id' => $user->id,
-            'date'    => today()->toDateString(),
-            'status'  => 'ClockIn',
+            'date' => today()->toDateString(),
+            'status' => 'ClockIn',
         ]);
 
         // 休憩テーブルの休憩時間が更新されたか
         $this->assertDatabaseHas('attendance_breaks', [
             'id' => $break->id,
         ]);
-        
+
         $this->assertNotNull($break->fresh()->break_out);
     }
 
@@ -184,8 +184,8 @@ class UserAttendanceRegisterTest extends TestCase
         $user = User::factory()->create();
         Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => today()->toDateString(),
-            'status'  => 'ClockIn',
+            'date' => today()->toDateString(),
+            'status' => 'ClockIn',
         ]);
 
         $response = $this->actingAs($user)->post(route('attendance.store'), [
@@ -198,8 +198,8 @@ class UserAttendanceRegisterTest extends TestCase
         // 勤怠情報のステータスが ClockOut に更新されたか確認
         $this->assertDatabaseHas('attendances', [
             'user_id' => $user->id,
-            'date'    => today()->toDateString(),
-            'status'  => 'ClockOut',
+            'date' => today()->toDateString(),
+            'status' => 'ClockOut',
         ]);
     }
 }

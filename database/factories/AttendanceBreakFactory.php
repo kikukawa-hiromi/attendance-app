@@ -3,10 +3,11 @@
 namespace Database\Factories;
 
 use App\Models\Attendance;
+use App\Models\Post;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Post>
+ * @extends Factory<Post>
  */
 class AttendanceBreakFactory extends Factory
 {

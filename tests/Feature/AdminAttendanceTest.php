@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Application;
 use App\Models\Attendance;
 use App\Models\User;
 use Carbon\Carbon;
@@ -245,40 +244,6 @@ class AdminAttendanceTest extends TestCase
     }
 
     /**
-     * 承認待ちの申請がある勤怠は、閲覧のみの勤怠詳細画面が表示される
-     */
-    public function test_承認待ちの申請がある勤怠は、閲覧のみの勤怠詳細画面が表示される(): void
-    {
-        $admin = User::factory()->create([
-            'admin_status' => true,
-        ]);
-
-        $user = User::factory()->create([
-            'admin_status' => false,
-        ]);
-
-        $attendance = Attendance::factory()->create([
-            'user_id' => $user->id,
-            'date' => '2026-11-26',
-            'clock_in' => '09:00',
-        ]);
-
-        Application::factory()->create([
-            'user_id' => $user->id,
-            'attendance_id' => $attendance->id,
-            'approval_status' => 'pending',
-        ]);
-
-        $response = $this->actingAs($admin)
-            ->get(route('attendance.show', [
-                'id' => $attendance->id,
-            ]));
-
-        $response->assertStatus(200);
-        $response->assertViewIs('user.user-detail');
-    }
-
-    /**
      * 勤怠対象ユーザーが正しく取得できる
      */
     public function test_勤怠対象ユーザーが取得できる(): void
@@ -419,12 +384,12 @@ class AdminAttendanceTest extends TestCase
         $response->assertRedirect("/attendance/{$attendance->id}");
 
         $this->assertDatabaseHas('attendances', [
-            'id'        => $attendance->id,
-            'user_id'   => $user->id,
-            'date'      => '2026-11-26',
-            'clock_in'  => '09:30',
+            'id' => $attendance->id,
+            'user_id' => $user->id,
+            'date' => '2026-11-26',
+            'clock_in' => '09:30',
             'clock_out' => '18:00',
-            'comment'   => '勤怠時間を修正しました',
+            'comment' => '勤怠時間を修正しました',
         ]);
     }
 

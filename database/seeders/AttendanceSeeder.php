@@ -2,12 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\Attendance;
-use App\Models\AttendanceBreak;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 
 class AttendanceSeeder extends Seeder
 {
@@ -78,8 +75,9 @@ class AttendanceSeeder extends Seeder
 
     /**
      * 指定日から平日を指定件数取得
-     * @param Carbon $startDate 指定日
-     * @param int $count 指定件数
+     *
+     * @param  Carbon  $startDate  指定日
+     * @param  int  $count  指定件数
      * @return array 指定件数分の平日
      */
     private function getWeekdays(Carbon $startDate, int $count): array
@@ -89,7 +87,7 @@ class AttendanceSeeder extends Seeder
 
         while (count($dates) < $count) {
             // 土日を除外
-            if (!$date->isWeekend()) {
+            if (! $date->isWeekend()) {
                 $dates[] = $date->toDateString();
             }
 
@@ -101,9 +99,10 @@ class AttendanceSeeder extends Seeder
 
     /**
      * 勤怠・休憩データを登録
-     * @param int $userId ユーザーID
-     * @param string $date 日付
-     * @param string $pattern 勤務パターン
+     *
+     * @param  int  $userId  ユーザーID
+     * @param  string  $date  日付
+     * @param  string  $pattern  勤務パターン
      */
     private function createAttendance(int $userId, string $date, string $pattern): void
     {

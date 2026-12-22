@@ -71,26 +71,26 @@ class UserAttendanceReportTest extends TestCase
 
             $december = $monthlyTrend->firstWhere('month', '2026-12');
 
-            return (int)$december['work_count'] === 4
-                && (int)$december['late_count'] === 1
-                && (int)$december['early_leave_count'] === 1
-                && (int)$december['long_work_count'] === 1
-                && (int)$december['work_minutes'] === 2070
-                && (int)$december['overtime_minutes'] === 240;
+            return (int) $december['work_count'] === 4
+                && (int) $december['late_count'] === 1
+                && (int) $december['early_leave_count'] === 1
+                && (int) $december['long_work_count'] === 1
+                && (int) $december['work_minutes'] === 2070
+                && (int) $december['overtime_minutes'] === 240;
         });
 
         // 6ヶ月分の集計を確認
         $response->assertViewHas('summary', function ($summary) {
-            return (int)$summary['total_work_minutes'] === 2550
-                && (int)$summary['total_overtime_minutes'] === 240
-                && (int)$summary['avg_work_minutes'] === 510;
+            return (int) $summary['total_work_minutes'] === 2550
+                && (int) $summary['total_overtime_minutes'] === 240
+                && (int) $summary['avg_work_minutes'] === 510;
         });
 
         // 今月の勤怠異常情報を確認
         $response->assertViewHas('anomalies', function ($anomalies) {
-            return (int)$anomalies['late_count'] === 1
-                && (int)$anomalies['early_leave_count'] === 1
-                && (int)$anomalies['long_work_count'] === 1;
+            return (int) $anomalies['late_count'] === 1
+                && (int) $anomalies['early_leave_count'] === 1
+                && (int) $anomalies['long_work_count'] === 1;
         });
     }
 
@@ -116,26 +116,26 @@ class UserAttendanceReportTest extends TestCase
 
             $december = $monthlyTrend->firstWhere('month', '2026-12');
 
-            return (int)$december['work_count'] === 0
-                && (int)$december['late_count'] === 0
-                && (int)$december['early_leave_count'] === 0
-                && (int)$december['long_work_count'] === 0
-                && (int)$december['work_minutes'] === 0
-                && (int)$december['overtime_minutes'] === 0;
+            return (int) $december['work_count'] === 0
+                && (int) $december['late_count'] === 0
+                && (int) $december['early_leave_count'] === 0
+                && (int) $december['long_work_count'] === 0
+                && (int) $december['work_minutes'] === 0
+                && (int) $december['overtime_minutes'] === 0;
         });
 
         // 6ヶ月分の集計を確認
         $response->assertViewHas('summary', function ($summary) {
-            return (int)$summary['total_work_minutes'] === 0
-                && (int)$summary['total_overtime_minutes'] === 0
-                && (int)$summary['avg_work_minutes'] === 0;
+            return (int) $summary['total_work_minutes'] === 0
+                && (int) $summary['total_overtime_minutes'] === 0
+                && (int) $summary['avg_work_minutes'] === 0;
         });
 
         // 今月の勤怠異常情報を確認
         $response->assertViewHas('anomalies', function ($anomalies) {
-            return (int)$anomalies['late_count'] === 0
-                && (int)$anomalies['early_leave_count'] === 0
-                && (int)$anomalies['long_work_count'] === 0;
+            return (int) $anomalies['late_count'] === 0
+                && (int) $anomalies['early_leave_count'] === 0
+                && (int) $anomalies['long_work_count'] === 0;
         });
     }
 
@@ -174,10 +174,11 @@ class UserAttendanceReportTest extends TestCase
 
     /**
      * 勤怠データを作成する共通処理
-     * @param User $user ユーザー
-     * @param string $date 日付
-     * @param string $clockIn 出勤時刻
-     * @param string $clockOut 退勤時刻
+     *
+     * @param  User  $user  ユーザー
+     * @param  string  $date  日付
+     * @param  string  $clockIn  出勤時刻
+     * @param  string  $clockOut  退勤時刻
      */
     private function createAttendance(User $user, string $date, string $clockIn, string $clockOut): void
     {

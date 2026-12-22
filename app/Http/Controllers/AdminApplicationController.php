@@ -13,6 +13,7 @@ class AdminApplicationController extends Controller
 {
     /**
      * 申請一覧画面を表示
+     *
      * @return View 申請一覧画面
      */
     public function index(): View
@@ -27,6 +28,7 @@ class AdminApplicationController extends Controller
             ->transform(function ($application) {
                 $application->application_date = $application->created_at;
                 $application->approval_status = $application->approval_status_label;
+
                 return $application;
             });
 
@@ -35,8 +37,9 @@ class AdminApplicationController extends Controller
 
     /**
      * 申請詳細画面を表示
-     * @param Request $request HTTPリクエスト
-     * @param string $id 申請情報ID
+     *
+     * @param  Request  $request  HTTPリクエスト
+     * @param  string  $id  申請情報ID
      * @return View 申請詳細画面
      */
     public function show(Request $request, string $id): View
@@ -51,13 +54,14 @@ class AdminApplicationController extends Controller
 
         $user = $application->user;
 
-        return view('admin.admin-application-detail', compact('user','application'));
+        return view('admin.admin-application-detail', compact('user', 'application'));
     }
 
     /**
      * 申請承認の登録
-     * @param Request $request HTTPリクエスト
-     * @param string $id 申請情報ID
+     *
+     * @param  Request  $request  HTTPリクエスト
+     * @param  string  $id  申請情報ID
      * @return RedirectResponse リダイレクトレスポンス
      */
     public function update(Request $request, string $id): RedirectResponse
@@ -68,9 +72,9 @@ class AdminApplicationController extends Controller
         DB::transaction(function () use ($request, $application) {
             // 勤怠情報更新
             $application->attendance->update([
-                'clock_in'        => $application->clock_in,
-                'clock_out'       => $application->clock_out,
-                'comment'         => $application->comment,
+                'clock_in' => $application->clock_in,
+                'clock_out' => $application->clock_out,
+                'comment' => $application->comment,
             ]);
 
             // 勤怠休憩データを削除
@@ -81,12 +85,12 @@ class AdminApplicationController extends Controller
             $newBreakOuts = $request->input('new_break_out', []);
             $breaks = collect($newBreakIns)
                 ->zip($newBreakOuts)
-                ->filter(fn ($pair) => !empty($pair[0]) && !empty($pair[1])) // 両方入力されているペアのみ抽出
+                ->filter(fn ($pair) => ! empty($pair[0]) && ! empty($pair[1])) // 両方入力されているペアのみ抽出
                 ->map(fn ($pair) => [
-                    'user_id'        => $application->user->id,
+                    'user_id' => $application->user->id,
                     'application_id' => $application->id,
-                    'break_in'       => $pair[0],
-                    'break_out'      => $pair[1],
+                    'break_in' => $pair[0],
+                    'break_out' => $pair[1],
                 ]);
 
             $application->attendance->breaks()->createMany($breaks->all());

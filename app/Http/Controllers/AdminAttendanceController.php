@@ -6,7 +6,6 @@ use App\Http\Requests\UpdateAttendanceRequest;
 use App\Models\Attendance;
 use App\Models\User;
 use Carbon\Carbon;
-use Carbon\CarbonPeriod;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +15,8 @@ class AdminAttendanceController extends Controller
 {
     /**
      * 勤怠一覧を表示
-     * @param Request $request HTTPリクエスト
+     *
+     * @param  Request  $request  HTTPリクエスト
      * @return View 勤怠一覧画面
      */
     public function list(Request $request): View
@@ -38,17 +38,18 @@ class AdminAttendanceController extends Controller
         $nextDay = $currentDate->copy()->addDay();
 
         return view('admin.admin-attendance-list', [
-            'users'             => $users,
-            'date'              => $currentDate,
-            'previousDay'       => $previousDay,
-            'nextDay'           => $nextDay,
+            'users' => $users,
+            'date' => $currentDate,
+            'previousDay' => $previousDay,
+            'nextDay' => $nextDay,
             'attendanceRecords' => $attendanceRecords,
         ]);
     }
 
     /**
      * 勤怠詳細画面を表示
-     * @param string $id 勤怠ID
+     *
+     * @param  string  $id  勤怠ID
      * @return View 勤怠詳細画面
      */
     public function show(string $id): View
@@ -69,30 +70,26 @@ class AdminAttendanceController extends Controller
             ->where('approval_status', 'pending')
             ->first();
 
-        if ($data->application) {
-            // 承認待ちデータがある場合は、編集不可
-            return view('user.user-detail', compact('user','data'));
-        } else {
-            // 休憩情報を配列に変換
-            $data->breaks = $data->breaks->map(function ($break) {
-                return [
-                    'id'        => $break->id,
-                    'break_in'  => $break->break_in,
-                    'break_out' => $break->break_out,
-                ];
-            })->toArray();
+        // 休憩情報を配列に変換
+        $data->breaks = $data->breaks->map(function ($break) {
+            return [
+                'id' => $break->id,
+                'break_in' => $break->break_in,
+                'break_out' => $break->break_out,
+            ];
+        })->toArray();
 
-            return view('admin.admin-detail', [
-                'user'             => $user,
-                'attendanceRecord' => $data,
-            ]);
-        }
+        return view('admin.admin-detail', [
+            'user' => $user,
+            'attendanceRecord' => $data,
+        ]);
     }
 
     /**
      * 申請修正の登録
-     * @param UpdateAttendanceRequest $request HTTPリクエスト
-     * @param string $id 勤怠ID
+     *
+     * @param  UpdateAttendanceRequest  $request  HTTPリクエスト
+     * @param  string  $id  勤怠ID
      * @return RedirectResponse リダイレクトレスポンス
      */
     public function update(UpdateAttendanceRequest $request, string $id): RedirectResponse
@@ -102,12 +99,12 @@ class AdminAttendanceController extends Controller
         // 手動でデータベースを検索
         $data = Attendance::with(['user', 'breaks'])->find($id);
 
-        DB::transaction(function () use ($request, $data, $validated) {
+        DB::transaction(function () use ($data, $validated) {
             // 勤怠情報更新
             $data->update([
-                'clock_in'        => $validated['new_clock_in'],
-                'clock_out'       => $validated['new_clock_out'],
-                'comment'         => $validated['comment'],
+                'clock_in' => $validated['new_clock_in'],
+                'clock_out' => $validated['new_clock_out'],
+                'comment' => $validated['comment'],
             ]);
 
             // 勤怠休憩データを削除
@@ -116,12 +113,12 @@ class AdminAttendanceController extends Controller
             // 勤怠休憩データを一括登録
             $breaks = collect($validated['new_break_in'])
                 ->zip($validated['new_break_out'])
-                ->filter(fn ($pair) => !empty($pair[0]) && !empty($pair[1])) // 両方入力されているペアのみ抽出
+                ->filter(fn ($pair) => ! empty($pair[0]) && ! empty($pair[1])) // 両方入力されているペアのみ抽出
                 ->map(fn ($pair) => [
-                    'user_id'        => $data->user->id,
+                    'user_id' => $data->user->id,
                     'application_id' => $data->id,
-                    'break_in'       => $pair[0],
-                    'break_out'      => $pair[1],
+                    'break_in' => $pair[0],
+                    'break_out' => $pair[1],
                 ]);
 
             $data->breaks()->createMany($breaks->all());

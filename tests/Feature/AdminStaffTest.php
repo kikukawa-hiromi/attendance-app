@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Application;
 use App\Models\Attendance;
 use App\Models\User;
 use Carbon\Carbon;
@@ -57,8 +56,8 @@ class AdminStaffTest extends TestCase
             return $users->count() === 2
                 && $users->contains('id', $user1->id)
                 && $users->contains('id', $user2->id)
-                && !$users->contains('id', $admin->id)
-                && !$users->contains('id', $admin2->id);
+                && ! $users->contains('id', $admin->id)
+                && ! $users->contains('id', $admin2->id);
         });
     }
 

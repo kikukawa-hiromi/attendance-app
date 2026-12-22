@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
 use Laravel\Fortify\Contracts\LogoutResponse as LogoutResponseContract;
@@ -63,6 +62,7 @@ class FortifyServiceProvider extends ServiceProvider
             if ($request->is('admin/login')) {
                 return view('admin.admin-login'); // 管理者用ログイン画面
             }
+
             return view('user.user-login'); // 一般ユーザー用ログイン画面
         });
 
@@ -79,7 +79,7 @@ class FortifyServiceProvider extends ServiceProvider
             $user = User::where('email', $request->email)->first();
 
             // ユーザー存在チェック・パスワード照合
-            if (!$user || !Hash::check($request->input('password'),$user->password)) {
+            if (! $user || ! Hash::check($request->input('password'), $user->password)) {
                 return null;
             }
 

@@ -46,11 +46,11 @@ class UserAttendanceTest extends TestCase
         // 自分のデータと他人の同日（11月10日）データを作成
         $ownAttendance = Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => '2026-11-10',
+            'date' => '2026-11-10',
         ]);
         $otherAttendance = Attendance::factory()->create([
             'user_id' => $otherUser->id,
-            'date'    => '2026-11-10',
+            'date' => '2026-11-10',
         ]);
 
         $response = $this->actingAs($user)->get(route('attendance.list'));
@@ -76,7 +76,7 @@ class UserAttendanceTest extends TestCase
         // 11月5日のみ打刻データを作成
         $attendance = Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => '2026-11-05',
+            'date' => '2026-11-05',
         ]);
 
         $response = $this->actingAs($user)->get(route('attendance.list'));
@@ -140,12 +140,12 @@ class UserAttendanceTest extends TestCase
         // 2026年11月21日の勤怠データを作成
         $attendance = Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => '2026-11-21',
+            'date' => '2026-11-21',
         ]);
 
         // 紐づく休憩データを作成
         $attendance->breaks()->create([
-            'break_in'  => '12:00:00',
+            'break_in' => '12:00:00',
             'break_out' => '13:00:00',
         ]);
 
@@ -172,14 +172,14 @@ class UserAttendanceTest extends TestCase
         $user = User::factory()->create();
         $attendance = Attendance::factory()->create([
             'user_id' => $user->id,
-            'date'    => '2026-11-26',
+            'date' => '2026-11-26',
         ]);
 
         $payload = [
-            'new_clock_in'  => '09:00',
+            'new_clock_in' => '09:00',
             'new_clock_out' => '18:00',
-            'comment'       => '打刻漏れ修正の申請',
-            'new_break_in'  => ['12:00'],
+            'comment' => '打刻漏れ修正の申請',
+            'new_break_in' => ['12:00'],
             'new_break_out' => ['13:00'],
         ];
 
@@ -193,10 +193,10 @@ class UserAttendanceTest extends TestCase
 
         // 申請情報の検証
         $this->assertDatabaseHas('applications', [
-            'user_id'         => $user->id,
-            'clock_in'        => '09:00',
-            'clock_out'       => '18:00',
-            'comment'         => '打刻漏れ修正の申請',
+            'user_id' => $user->id,
+            'clock_in' => '09:00',
+            'clock_out' => '18:00',
+            'comment' => '打刻漏れ修正の申請',
             'approval_status' => 'pending',
         ]);
 
@@ -206,8 +206,8 @@ class UserAttendanceTest extends TestCase
         // 申請休憩情報の検証
         $this->assertDatabaseHas('application_breaks', [
             'application_id' => $application->id,
-            'break_in'       => '12:00',
-            'break_out'      => '13:00',
+            'break_in' => '12:00',
+            'break_out' => '13:00',
         ]);
     }
 
@@ -217,10 +217,10 @@ class UserAttendanceTest extends TestCase
         $dateStr = '2026-11-26';
 
         $payload = [
-            'new_clock_in'  => '09:00',
+            'new_clock_in' => '09:00',
             'new_clock_out' => '18:00',
-            'comment'       => '新規日付での修正申請',
-            'new_break_in'  => [],
+            'comment' => '新規日付での修正申請',
+            'new_break_in' => [],
             'new_break_out' => [],
         ];
 
@@ -233,8 +233,8 @@ class UserAttendanceTest extends TestCase
         // 勤怠データが新規登録されていること
         $this->assertDatabaseHas('attendances', [
             'user_id' => $user->id,
-            'date'    => $dateStr,
-            'status'  => null,
+            'date' => $dateStr,
+            'status' => null,
         ]);
 
         $attendance = Attendance::with('breaks')
@@ -244,11 +244,11 @@ class UserAttendanceTest extends TestCase
 
         // 申請データが登録されていること
         $this->assertDatabaseHas('applications', [
-            'user_id'         => $user->id,
-            'attendance_id'   => $attendance->id,
-            'clock_in'        => '09:00',
-            'clock_out'       => '18:00',
-            'comment'         => '新規日付での修正申請',
+            'user_id' => $user->id,
+            'attendance_id' => $attendance->id,
+            'clock_in' => '09:00',
+            'clock_out' => '18:00',
+            'comment' => '新規日付での修正申請',
             'approval_status' => 'pending',
         ]);
 

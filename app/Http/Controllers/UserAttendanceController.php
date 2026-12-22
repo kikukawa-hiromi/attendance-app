@@ -17,7 +17,8 @@ class UserAttendanceController extends Controller
 {
     /**
      * 勤怠登録を表示
-     * @param Request $request HTTPリクエスト
+     *
+     * @param  Request  $request  HTTPリクエスト
      * @return View 勤怠登録画面
      */
     public function index(Request $request): View
@@ -29,9 +30,9 @@ class UserAttendanceController extends Controller
         $attendance = $user->attendances()->whereDate('date', today())->first();
 
         $statusMap = [
-            'ClockIn'  => '出勤中',
+            'ClockIn' => '出勤中',
             'ClockOut' => '退勤済',
-            'Break'  => '休憩中',
+            'Break' => '休憩中',
         ];
 
         // $user に「本日のステータス」プロパティを動的追加
@@ -42,12 +43,13 @@ class UserAttendanceController extends Controller
         $formattedDate = now()->isoFormat('YYYY年M月D日(ddd)');
         $formattedTime = now()->format('G:i');
 
-        return view('user.attendance-register', compact('user','formattedDate','formattedTime'));
+        return view('user.attendance-register', compact('user', 'formattedDate', 'formattedTime'));
     }
 
     /**
      * 出勤、休憩、退勤　登録
-     * @param Request $request HTTPリクエスト
+     *
+     * @param  Request  $request  HTTPリクエスト
      * @return RedirectResponse リダイレクトレスポンス
      */
     public function store(Request $request): RedirectResponse
@@ -55,23 +57,23 @@ class UserAttendanceController extends Controller
         // ログインユーザーを取得
         $user = $request->user();
         // フォームから送信されるアクション
-        $action = $request->input('action'); 
+        $action = $request->input('action');
 
         // 本日分の勤怠情報を取得
         $attendance = $user->attendances()->whereDate('date', today())->first();
 
-        if ($action === 'clock_in' && $attendance === null){
+        if ($action === 'clock_in' && $attendance === null) {
             // 新規出勤登録
             $user->attendances()->create([
-                'date'     => today(),
+                'date' => today(),
                 'clock_in' => now()->format('H:i'),
-                'status'   => 'ClockIn',
+                'status' => 'ClockIn',
             ]);
         } elseif ($action === 'clock_out' && $attendance?->status === 'ClockIn') {
             // 退勤に更新
             $attendance->update([
                 'clock_out' => now()->format('H:i'),
-                'status'    => 'ClockOut',
+                'status' => 'ClockOut',
             ]);
         } elseif ($action === 'break_in' && $attendance?->status === 'ClockIn') {
             // 新規休憩登録
@@ -80,7 +82,7 @@ class UserAttendanceController extends Controller
             ]);
             // 休憩中に更新
             $attendance->update([
-                'status'    => 'Break',
+                'status' => 'Break',
             ]);
         } elseif ($action === 'break_out' && $attendance?->status === 'Break') {
             // 終了時刻が未設定（whereNull）の最新の休憩データを取得して更新
@@ -94,7 +96,7 @@ class UserAttendanceController extends Controller
 
             // 出勤中に更新
             $attendance->update([
-                'status'    => 'ClockIn',
+                'status' => 'ClockIn',
             ]);
         }
 
@@ -103,7 +105,8 @@ class UserAttendanceController extends Controller
 
     /**
      * 勤怠一覧を表示
-     * @param Request $request HTTPリクエスト
+     *
+     * @param  Request  $request  HTTPリクエスト
      * @return View 勤怠一覧画面
      */
     public function list(Request $request): View
@@ -140,29 +143,30 @@ class UserAttendanceController extends Controller
             $dateString = $date->format('Y-m-d');
 
             if ($attendance = $existingAttendances->get($dateString)) {
-                 return $attendance;
+                return $attendance;
             }
 
             // 該当日のデータが無ければ空配列を返す
             return [
-                'id'               => $dateString,
-                'date'             => $dateString,
-                'clock_in'         => null,
-                'clock_out'        => null,
+                'id' => $dateString,
+                'date' => $dateString,
+                'clock_in' => null,
+                'clock_out' => null,
                 'total_break_time' => null,
-                'total_time'       => null,
-                'status'           => null,
+                'total_time' => null,
+                'status' => null,
             ];
         });
 
-        return view('user.user-attendance-list', 
+        return view('user.user-attendance-list',
             compact('date', 'previousMonth', 'nextMonth', 'formattedAttendanceRecords'));
     }
 
     /**
      * 勤怠詳細画面を表示
-     * @param User $user ログインユーザー
-     * @param string $id 勤怠ID or 日付（未登録時）
+     *
+     * @param  User  $user  ログインユーザー
+     * @param  string  $id  勤怠ID or 日付（未登録時）
      * @return View 勤怠詳細画面
      */
     public function show(User $user, string $id): View
@@ -200,31 +204,32 @@ class UserAttendanceController extends Controller
             $parsedDate = Carbon::parse($id);
 
             $data = [
-                'id'          => $parsedDate,
-                'user_id'     => $user->id,
-                'year'        => $parsedDate->format('Y年'),
-                'date'        => $parsedDate->format('m月d日'),
-                'clock_in'    => null,
-                'clock_out'   => null,
-                'comment'     => null,
-                'breaks'      => [],
+                'id' => $parsedDate,
+                'user_id' => $user->id,
+                'year' => $parsedDate->format('Y年'),
+                'date' => $parsedDate->format('m月d日'),
+                'clock_in' => null,
+                'clock_out' => null,
+                'comment' => null,
+                'breaks' => [],
                 'application' => null,
             ];
         }
 
-        return view('user.user-detail', compact('user','data'));
+        return view('user.user-detail', compact('user', 'data'));
     }
 
     /**
      * 申請修正の登録
-     * @param UpdateAttendanceRequest $request HTTPリクエスト
-     * @param string $id 勤怠ID or 日付（未登録時）
+     *
+     * @param  UpdateAttendanceRequest  $request  HTTPリクエスト
+     * @param  string  $id  勤怠ID or 日付（未登録時）
      * @return RedirectResponse リダイレクトレスポンス
      */
     public function update(UpdateAttendanceRequest $request, string $id): RedirectResponse
     {
         $validated = $request->validated();
-     
+
         // ログインユーザーを取得
         $user = $request->user();
 
@@ -247,38 +252,38 @@ class UserAttendanceController extends Controller
         // 勤怠情報が存在しない場合：表示用のダミーオブジェクトを作成
         $targetDate = Carbon::parse($data ? $data->date : $id);
 
-        DB::transaction(function () use ($request, $user, $data, $validated, $targetDate) {
-            if (!$data){
+        DB::transaction(function () use ($user, $data, $validated, $targetDate) {
+            if (! $data) {
                 // 新規勤怠登録
                 $data = Attendance::create([
-                    'user_id'         => $user->id,
-                    'date'            => $targetDate,
-                    'clock_in'        => null,
-                    'clock_out'       => null,
-                    'comment'         => null,
-                    'status'          => null,
+                    'user_id' => $user->id,
+                    'date' => $targetDate,
+                    'clock_in' => null,
+                    'clock_out' => null,
+                    'comment' => null,
+                    'status' => null,
                 ]);
             }
 
             // 新規申請登録
             $application = Application::create([
-                'user_id'         => $user->id,
-                'attendance_id'   => $data->id,
-                'clock_in'        => $validated['new_clock_in'],
-                'clock_out'       => $validated['new_clock_out'],
-                'comment'         => $validated['comment'],
+                'user_id' => $user->id,
+                'attendance_id' => $data->id,
+                'clock_in' => $validated['new_clock_in'],
+                'clock_out' => $validated['new_clock_out'],
+                'comment' => $validated['comment'],
                 'approval_status' => 'pending',
             ]);
 
             // 申請休憩データを一括登録
             $breaks = collect($validated['new_break_in'])
                 ->zip($validated['new_break_out'])
-                ->filter(fn ($pair) => !empty($pair[0]) && !empty($pair[1])) // 両方入力されているペアのみ抽出
+                ->filter(fn ($pair) => ! empty($pair[0]) && ! empty($pair[1])) // 両方入力されているペアのみ抽出
                 ->map(fn ($pair) => [
-                    'user_id'        => $user->id,
+                    'user_id' => $user->id,
                     'application_id' => $application->id,
-                    'break_in'       => $pair[0],
-                    'break_out'      => $pair[1],
+                    'break_in' => $pair[0],
+                    'break_out' => $pair[1],
                 ]);
 
             $application->breaks()->createMany($breaks->all());

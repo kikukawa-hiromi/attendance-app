@@ -1,6 +1,7 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\V1\AttendanceController;
+use App\Http\Controllers\Api\V1\AuthController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,7 +14,15 @@ use Illuminate\Support\Facades\Route;
 | be assigned to the "api" middleware group. Make something great!
 |
 */
+// 公開API（認証不要）
+Route::post('v1/login', [AuthController::class, 'login']);
+Route::get('v1/attendance-records', [AttendanceController::class, 'index'])->name('attendance-records.index');
+Route::get('v1/attendance-records/{attendance}', [AttendanceController::class, 'show'])->name('attendance-records.show');
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+// 公開API（sanctum認証）
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('v1/logout', [AuthController::class, 'logout']);
+    Route::post('v1/attendance-records', [AttendanceController::class, 'store'])->name('attendance-records.store');
+    Route::put('v1/attendance-records/{attendance}', [AttendanceController::class, 'update'])->name('attendance-records.update');
+    Route::delete('v1/attendance-records/{attendance}', [AttendanceController::class, 'destroy'])->name('attendance-records.destroy');
 });

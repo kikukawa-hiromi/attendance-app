@@ -7,6 +7,7 @@ use App\Models\AttendanceBreak;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class ModelsAttendanceTest extends TestCase
@@ -23,8 +24,8 @@ class ModelsAttendanceTest extends TestCase
 
         $data = [
             'user_id' => $user->id,
-            'date' => \Illuminate\Support\Carbon::parse('2026-11-01')->format('Y-m-d'),
-            'clock_in' => \Illuminate\Support\Carbon::parse('2026-11-01 09:00:00'),
+            'date' => Carbon::parse('2026-11-01')->format('Y-m-d'),
+            'clock_in' => Carbon::parse('2026-11-01 09:00:00'),
             'clock_out' => null,
             'status' => 'clock_in',
             'comment' => null,
@@ -36,7 +37,7 @@ class ModelsAttendanceTest extends TestCase
         $this->assertDatabaseHas('attendances', [
             'id' => $attendance->id,
             'user_id' => $user->id,
-            'date' => \Illuminate\Support\Carbon::parse('2026-11-01')->format('Y-m-d'),
+            'date' => Carbon::parse('2026-11-01')->format('Y-m-d'),
         ]);
     }
 
@@ -106,7 +107,7 @@ class ModelsAttendanceTest extends TestCase
 
         // 休憩入りのみの場合
         $attendance->breaks()->create([
-            'break_in'  => '12:00:00',
+            'break_in' => '12:00:00',
             'break_out' => null,
         ]);
 
@@ -123,13 +124,13 @@ class ModelsAttendanceTest extends TestCase
 
         // 1回目：30分休憩（12:00 〜 12:30）
         $attendance->breaks()->create([
-            'break_in'  => '12:00:00',
+            'break_in' => '12:00:00',
             'break_out' => '12:30:00',
         ]);
 
         // 2回目：45分休憩（15:00 〜 15:45）
         $attendance->breaks()->create([
-            'break_in'  => '15:00:00',
+            'break_in' => '15:00:00',
             'break_out' => '15:45:00',
         ]);
 
@@ -144,13 +145,13 @@ class ModelsAttendanceTest extends TestCase
     {
         // 9:00 〜 18:00（拘束 9時間 = 540分）
         $attendance = Attendance::factory()->create([
-            'clock_in'  => '09:00:00',
+            'clock_in' => '09:00:00',
             'clock_out' => '18:00:00',
         ]);
 
         // 1時間の休憩（12:00 〜 13:00 = 60分）
         $attendance->breaks()->create([
-            'break_in'  => '12:00:00',
+            'break_in' => '12:00:00',
             'break_out' => '13:00:00',
         ]);
 

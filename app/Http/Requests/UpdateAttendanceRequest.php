@@ -3,12 +3,12 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UpdateAttendanceRequest extends FormRequest
 {
     /**
      * リクエストの認可
+     *
      * @return bool 認可フラグ
      */
     public function authorize(): bool
@@ -18,6 +18,7 @@ class UpdateAttendanceRequest extends FormRequest
 
     /**
      * バリデーションルール
+     *
      * @return array ルール定義
      */
     public function rules(): array
@@ -35,6 +36,7 @@ class UpdateAttendanceRequest extends FormRequest
 
     /**
      * バリデーションメッセージ
+     *
      * @return array メッセージ定義
      */
     public function messages(): array

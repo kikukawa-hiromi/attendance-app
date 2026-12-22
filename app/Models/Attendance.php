@@ -2,17 +2,17 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Carbon\Carbon;
 
 class Attendance extends Model
 {
     use HasFactory;
-    
+
     /**
      * 複数代入可能な属性
      *
@@ -28,7 +28,7 @@ class Attendance extends Model
     ];
 
     /**
-      * 計算列を登録
+     * 計算列を登録
      */
     protected $appends = [
         'total_break_time',
@@ -87,6 +87,7 @@ class Attendance extends Model
                     if ($break->break_in && $break->break_out) {
                         return Carbon::parse($break->break_in)->diffInMinutes(Carbon::parse($break->break_out));
                     }
+
                     return 0;
                 });
 
@@ -97,6 +98,7 @@ class Attendance extends Model
                 // 「HH:MM」フォーマットに変換
                 $hours = floor($totalMinutes / 60);
                 $minutes = $totalMinutes % 60;
+
                 return sprintf('%02d:%02d', $hours, $minutes);
             }
         );
@@ -117,6 +119,7 @@ class Attendance extends Model
                 // 「HH:MM」フォーマットに変換
                 $hours = floor($actualMinutes / 60);
                 $minutes = $actualMinutes % 60;
+
                 return sprintf('%02d:%02d', $hours, $minutes);
             }
         );
@@ -130,7 +133,7 @@ class Attendance extends Model
         return Attribute::make(
             get: function () {
                 // 出勤または退勤が未入力の場合は null
-                if (!$this->clock_in || !$this->clock_out) {
+                if (! $this->clock_in || ! $this->clock_out) {
                     return null;
                 }
 
@@ -142,6 +145,7 @@ class Attendance extends Model
                     if ($break->break_in && $break->break_out) {
                         return Carbon::parse($break->break_in)->diffInMinutes(Carbon::parse($break->break_out));
                     }
+
                     return 0;
                 });
 
