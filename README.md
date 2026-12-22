@@ -110,6 +110,12 @@ sail npm install
 ```bash
 sail npm run dev
 ```
+#### 13. ログイン情報
+- **一般ユーザー**:
+  - ユーザー１　メールアドレス：user1@example.com　パスワード：password
+  - ユーザー２　メールアドレス：user2@example.com　パスワード：password
+- **管理者ユーザー**:
+  - ユーザー３　メールアドレス：user3@example.com　パスワード：password
 ### 使用技術
 - バックエンド: PHP 8.2 / Laravel 10.0
 - データベース: MySQL 8.0
